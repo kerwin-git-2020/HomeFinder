@@ -1,0 +1,60 @@
+# HomeFinder 🏠🔍
+
+Never lose track of where you put things at home again. HomeFinder lets you
+snap a photo of an item, record **where you stored it**, and find it instantly
+by searching the name, place, or a tag.
+
+> "Where's the passport?" → search *passport* → **Bedroom · Top drawer**.
+
+## Features
+
+- 📷 **Photo-first capture** — add items straight from the camera or photo library.
+- 📍 **Places** — record a location (e.g. *Top drawer*) with an optional area (e.g. *Bedroom*).
+- 🔎 **Instant search** — match by item name, place, notes, or tags.
+- 🗂️ **Browse by place** — see everything stored in a given spot.
+- 🏷️ **Tags & notes** — organize and add reminders ("hide until March").
+- 🔒 **Private by design** — all data stays on-device using SwiftData. No account, no cloud.
+
+## Tech stack
+
+- SwiftUI + SwiftData (iOS 17+)
+- `PhotosPicker` for the library, `UIImagePickerController` for the camera
+- On-device local persistence with automatic photo compression
+
+## Getting started
+
+1. Open `HomeFinder.xcodeproj` in **Xcode 16** or later.
+2. Select an iOS 17+ simulator or a connected device.
+3. Press **⌘R** to build and run.
+
+> The camera is only available on a physical device. On the simulator, use **Library**.
+
+## Project structure
+
+```
+HomeFinder/
+├── HomeFinderApp.swift        # App entry point + ModelContainer
+├── PreviewData.swift          # Sample data for SwiftUI previews
+├── Models/
+│   ├── Item.swift             # An item you want to find later
+│   └── StorageLocation.swift  # A place where items are stored
+└── Views/
+    ├── RootView.swift         # Tab bar: Items / Places
+    ├── ItemsListView.swift    # Searchable list of items
+    ├── ItemEditView.swift     # Create / edit an item
+    ├── ItemDetailView.swift   # Item details
+    ├── LocationPickerView.swift
+    ├── LocationsListView.swift
+    └── CameraPicker.swift     # Camera capture + image compression
+```
+
+## Roadmap ideas
+
+- Barcode / receipt scanning to auto-fill item names
+- "Lend out" tracking (who borrowed it, when)
+- iCloud sync across family devices
+- Expiry / warranty reminders
+
+## License
+
+MIT — see [LICENSE](LICENSE).
