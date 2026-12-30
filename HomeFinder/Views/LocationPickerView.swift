@@ -16,6 +16,7 @@ struct LocationPickerView: View {
             List {
                 Section("Create new place") {
                     TextField("Place name (e.g. Top drawer)", text: $newName)
+                    DictationButton(text: $newName, idlePrompt: "Speak the location")
                     TextField("Area (optional, e.g. Bedroom)", text: $newArea)
                     Button("Add place") { addLocation() }
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)

@@ -10,6 +10,7 @@ by searching the name, place, or a tag.
 
 - 📷 **Photo-first capture** — add items straight from the camera or photo library.
 - 📍 **Places** — record a location (e.g. *Top drawer*) with an optional area (e.g. *Bedroom*).
+- 🎙️ **Voice dictation** — speak the location details ("south room bookshelf, first shelf") and they're transcribed into text, on-device.
 - 🔎 **Instant search** — match by item name, place, notes, or tags.
 - 🗂️ **Browse by place** — see everything stored in a given spot.
 - 🏷️ **Tags & notes** — organize and add reminders ("hide until March").
@@ -45,7 +46,9 @@ HomeFinder/
     ├── ItemDetailView.swift   # Item details
     ├── LocationPickerView.swift
     ├── LocationsListView.swift
-    └── CameraPicker.swift     # Camera capture + image compression
+    ├── CameraPicker.swift      # Camera capture + image compression
+    ├── SpeechRecognizer.swift  # Live speech-to-text engine
+    └── DictationButton.swift   # Mic button that dictates into a text field
 ```
 
 ## Roadmap ideas

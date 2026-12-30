@@ -61,6 +61,7 @@ struct ItemEditView: View {
                 Section("Notes") {
                     TextField("Optional notes", text: $notes, axis: .vertical)
                         .lineLimit(3...6)
+                    DictationButton(text: $notes, idlePrompt: "Tap to dictate")
                 }
             }
             .navigationTitle(isEditing ? "Edit Item" : "New Item")
