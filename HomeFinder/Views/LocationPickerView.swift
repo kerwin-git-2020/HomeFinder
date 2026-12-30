@@ -17,6 +17,22 @@ struct LocationPickerView: View {
                 Section("Create new place") {
                     TextField("Place name (e.g. Top drawer)", text: $newName)
                     DictationButton(text: $newName, idlePrompt: "Speak the location")
+
+                    if let suggestion = splitSuggestion {
+                        Button {
+                            applySplit(suggestion)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "wand.and.stars")
+                                Text("Split into ")
+                                    + Text(suggestion.area).bold()
+                                    + Text(" + ")
+                                    + Text(suggestion.detail).bold()
+                            }
+                            .font(.caption)
+                        }
+                    }
+
                     TextField("Area (optional, e.g. Bedroom)", text: $newArea)
                     Button("Add place") { addLocation() }
                         .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -70,12 +86,38 @@ struct LocationPickerView: View {
     }
 
     private func addLocation() {
-        let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        var area = newArea.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return }
-        let location = StorageLocation(name: name, area: newArea.trimmingCharacters(in: .whitespacesAndNewlines))
+
+        // Auto-split "南屋书架第一层" -> area "南屋" + place "书架第一层"
+        // only when the user hasn't set an area themselves.
+        if area.isEmpty {
+            let parsed = LocationParser.parse(name)
+            if !parsed.area.isEmpty && !parsed.detail.isEmpty {
+                area = parsed.area
+                name = parsed.detail
+            }
+        }
+
+        let location = StorageLocation(name: name, area: area)
         modelContext.insert(location)
         selection = location
         dismiss()
+    }
+
+    /// A non-destructive suggestion shown only when an area can be detected
+    /// and the user hasn't already filled in the area field.
+    private var splitSuggestion: LocationParser.Result? {
+        guard newArea.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        let parsed = LocationParser.parse(newName)
+        guard !parsed.area.isEmpty, !parsed.detail.isEmpty else { return nil }
+        return parsed
+    }
+
+    private func applySplit(_ result: LocationParser.Result) {
+        newArea = result.area
+        newName = result.detail
     }
 
     private func deleteLocations(at offsets: IndexSet) {
