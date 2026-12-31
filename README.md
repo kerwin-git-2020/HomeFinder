@@ -11,7 +11,7 @@ by searching the name, place, or a tag.
 - 📷 **Photo-first capture** — add items straight from the camera or photo library.
 - 📍 **Places** — record a location (e.g. *Top drawer*) with an optional area (e.g. *Bedroom*).
 - 🎙️ **Voice dictation** — speak the location details ("south room bookshelf, first shelf") and they're transcribed into text, on-device.
-- 🪄 **Smart split** — a local, rule-based parser separates a spoken place into an *area* + *detail* (e.g. 南屋书架第一层 → 南屋 / 书架第一层). No AI, no network.
+- 🪄 **Smart split** — separates a spoken place into an *area* + *detail* (e.g. 南屋书架第一层 → 南屋 / 书架第一层). A pluggable `LocationExtractor` layer uses instant on-device **rules** on every phone, and automatically upgrades to Apple's **on-device language model** (iOS 26+, Apple Intelligence) when available. Both run fully on-device — **no network, no API key, no regional limits**, so it works the same in China and the US.
 - 🔎 **Instant search** — match by item name, place, notes, or tags.
 - 🗂️ **Browse by place** — see everything stored in a given spot.
 - 🏷️ **Tags & notes** — organize and add reminders ("hide until March").
@@ -39,7 +39,11 @@ HomeFinder/
 ├── PreviewData.swift          # Sample data for SwiftUI previews
 ├── Models/
 │   ├── Item.swift             # An item you want to find later
-│   └── StorageLocation.swift  # A place where items are stored
+│   ├── StorageLocation.swift  # A place where items are stored
+│   ├── LocationParser.swift   # Rule-based area/detail splitter
+│   ├── LocationIntelligence.swift      # Resolver: picks best extractor
+│   ├── OnDeviceLocationExtractor.swift # Apple on-device LLM (iOS 26+)
+│   └── ...
 └── Views/
     ├── RootView.swift         # Tab bar: Items / Places
     ├── ItemsListView.swift    # Searchable list of items

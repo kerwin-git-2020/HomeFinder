@@ -10,6 +10,8 @@ struct LocationPickerView: View {
 
     @State private var newName = ""
     @State private var newArea = ""
+    @State private var aiBreakdown: LocationBreakdown?
+    @State private var isRefining = false
 
     var body: some View {
         NavigationStack {
@@ -18,7 +20,7 @@ struct LocationPickerView: View {
                     TextField("Place name (e.g. Top drawer)", text: $newName)
                     DictationButton(text: $newName, idlePrompt: "Speak the location")
 
-                    if let suggestion = splitSuggestion {
+                    if let suggestion = currentSuggestion {
                         Button {
                             applySplit(suggestion)
                         } label: {
@@ -31,6 +33,24 @@ struct LocationPickerView: View {
                             }
                             .font(.caption)
                         }
+                    }
+
+                    if LocationIntelligence.shared.isOnDeviceModelAvailable,
+                       !newName.trimmingCharacters(in: .whitespaces).isEmpty {
+                        Button {
+                            Task { await refineWithOnDeviceModel() }
+                        } label: {
+                            HStack(spacing: 6) {
+                                if isRefining {
+                                    ProgressView()
+                                } else {
+                                    Image(systemName: "sparkles")
+                                }
+                                Text("Refine with on-device AI")
+                            }
+                            .font(.caption)
+                        }
+                        .disabled(isRefining)
                     }
 
                     TextField("Area (optional, e.g. Bedroom)", text: $newArea)
@@ -69,6 +89,7 @@ struct LocationPickerView: View {
             }
             .navigationTitle("Choose Place")
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: newName) { _, _ in aiBreakdown = nil }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
@@ -107,17 +128,28 @@ struct LocationPickerView: View {
     }
 
     /// A non-destructive suggestion shown only when an area can be detected
-    /// and the user hasn't already filled in the area field.
-    private var splitSuggestion: LocationParser.Result? {
+    /// and the user hasn't already filled in the area field. Prefers an
+    /// on-device AI refinement when one is available, else instant rules.
+    private var currentSuggestion: LocationBreakdown? {
         guard newArea.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
-        let parsed = LocationParser.parse(newName)
-        guard !parsed.area.isEmpty, !parsed.detail.isEmpty else { return nil }
-        return parsed
+        if let aiBreakdown, aiBreakdown.isUseful { return aiBreakdown }
+        let quick = LocationIntelligence.shared.quickBreakdown(newName)
+        return quick.isUseful ? quick : nil
     }
 
-    private func applySplit(_ result: LocationParser.Result) {
+    private func applySplit(_ result: LocationBreakdown) {
         newArea = result.area
         newName = result.detail
+        aiBreakdown = nil
+    }
+
+    private func refineWithOnDeviceModel() async {
+        isRefining = true
+        defer { isRefining = false }
+        let result = await LocationIntelligence.shared.smartBreakdown(newName)
+        if result.isUseful {
+            aiBreakdown = result
+        }
     }
 
     private func deleteLocations(at offsets: IndexSet) {
