@@ -6,6 +6,8 @@ by searching the name, place, or a tag.
 
 > "Where's the passport?" → search *passport* → **Bedroom · Top drawer**.
 
+📖 **用户手册（中文）：[docs/USER_GUIDE.zh-CN.md](docs/USER_GUIDE.zh-CN.md)**
+
 ## Features
 
 - 📷 **Photo-first capture** — add items straight from the camera or photo library.
